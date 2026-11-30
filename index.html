@@ -1027,6 +1027,7 @@ footer.legal{letter-spacing:.01em}
 .nl-acoes{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.nl-acoes button.on{background:var(--tinta);border-color:var(--tinta);color:var(--papel)}
 @media(min-width:1000px){.barra nav.secoes{gap:0}.barra nav.secoes button{padding-left:9px;padding-right:9px}}
 .ig-foto{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0}.ig-foto img{height:44px;width:auto;max-width:90px;object-fit:cover;border-radius:4px;border:1px solid var(--regua2)}.ig-fbt{cursor:pointer;font-size:12.5px;font-weight:600;padding:6px 12px;border:1px solid var(--regua2);border-radius:var(--raio);background:var(--papel3)}.ig-fbt:hover{border-color:var(--tinta)}
+.ig-aj .ig-fbt2{display:inline-flex;align-items:center;font-size:12px;font-weight:500;padding:6px 12px;line-height:normal}
 </style>
 </head>
 <body>
@@ -2736,7 +2737,7 @@ async function abreInsta(){
     <label class="ig-gsel">Gráfico na imagem: <select data-igg="${i}"><option value="">Sem gráfico</option>${GRUPOS_G.map(([g, l]) => `<optgroup label="${esc(g)}">${l.map(([k, n]) => `<option value="${k}"${x.chart === k ? ' selected' : ''}${TEM_G[k] ? '' : ' disabled'}>${esc(n)}${TEM_G[k] ? '' : ' (sem dados)'}</option>`).join('')}</optgroup>`).join('')}</select></label>
     <textarea rows="7" spellcheck="false">${esc(x.leg)}</textarea>
     <div class="ig-ac"><button type="button" data-ig="cp" data-i="${i}">Copiar legenda</button>${x.ganchos ? `<button type="button" data-ig="gancho" data-i="${i}">Trocar gancho</button>` : ''}${IG_MODO === 'diego' ? '' : `<button type="button" data-ig="lay" data-i="${i}">Trocar layout</button>`}<button type="button" class="prim" data-ig="img" data-i="${i}">Gerar imagem</button><button type="button" class="prim" data-ig="car" data-i="${i}">Gerar carrossel</button><span class="ig-msg"></span></div><div class="ig-img"></div>
-    <div class="ig-aj" role="group" aria-label="Ajustes prontos"><span class="r-nome">Ajustar</span><button type="button" data-ig="tit3" data-i="${i}">Título mais chamativo</button><button type="button" data-ig="curta" data-i="${i}">Legenda curta</button><button type="button" data-ig="longa" data-i="${i}">Legenda longa</button><button type="button" data-ig="graf" data-i="${i}">Trocar gráfico</button></div><div class="ig-tits"></div></div></div>`).join('');
+    <div class="ig-aj" role="group" aria-label="Ajustes prontos"><span class="r-nome">Ajustar</span><label class="ig-fbt ig-fbt2">${x.foto ? 'Trocar minha imagem' : 'Usar minha imagem'}<input type="file" accept="image/*" data-igfoto="${i}" hidden></label>${x.foto ? `<button type="button" data-ig="fotorm" data-i="${i}">Tirar minha imagem</button>` : ''}<button type="button" data-ig="tit3" data-i="${i}">Título mais chamativo</button><button type="button" data-ig="curta" data-i="${i}">Legenda curta</button><button type="button" data-ig="longa" data-i="${i}">Legenda longa</button><button type="button" data-ig="graf" data-i="${i}">Trocar gráfico</button></div><div class="ig-tits"></div></div></div>`).join('');
   if (pv) $('#igPedTxt').value = pv; };
   desenha();
   L.oninput = ev => { if (ev.target.id === 'igArroba'){ IG_ID.arroba = ev.target.value.trim(); igSalvaId(); }
