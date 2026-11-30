@@ -1026,6 +1026,7 @@ footer.legal{letter-spacing:.01em}
 .nl-it .nl-del{margin-left:6px;font-size:11px;padding:1px 7px}.nl-tag{display:inline-block;font-size:10.5px;font-weight:600;color:var(--papel);background:var(--ciano);border-radius:3px;padding:0 5px;margin-right:6px;vertical-align:1px}
 .nl-acoes{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.nl-acoes button.on{background:var(--tinta);border-color:var(--tinta);color:var(--papel)}
 @media(min-width:1000px){.barra nav.secoes{gap:0}.barra nav.secoes button{padding-left:9px;padding-right:9px}}
+.ig-foto{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0}.ig-foto img{height:44px;width:auto;max-width:90px;object-fit:cover;border-radius:4px;border:1px solid var(--regua2)}.ig-fbt{cursor:pointer;font-size:12.5px;font-weight:600;padding:6px 12px;border:1px solid var(--regua2);border-radius:var(--raio);background:var(--papel3)}.ig-fbt:hover{border-color:var(--tinta)}
 </style>
 </head>
 <body>
@@ -2302,7 +2303,7 @@ async function igCarrossel(idea){
   if (IG_MODO === 'diego') return dgCarrossel(idea);
   try { await document.fonts.ready; } catch(e){}
   const W = IG_FMT[IG_F][0], Hh = IG_FMT[IG_F][1], F = 'Inter, system-ui, sans-serif', M = '"JetBrains Mono", ui-monospace, monospace', P = 140;
-  const parts = igPartes(idea.leg), DG = idea.chart ? igDados(idea.chart) : null, g = DG ? null : (idea.chart ? await igGraficoImg(idea.chart) : null);
+  const parts = igPartes(idea.leg), DG = idea.foto ? IG_FOTO_D : idea.chart ? igDados(idea.chart) : null, g = DG ? null : (idea.chart ? await igGraficoImg(idea.chart) : null);
   // lâminas escolhidas (3 a 5): capa e fechamento sempre; no meio, prioridade gráfico/detalhes > números > significado
   const meioOk = {nums: parts.nums.length >= 2 && idea.tag !== 'Notícia', graf: !!(DG || g), itens: !(DG || g) && !!idea.img, sig: parts.sig.length > 0};
   const prio = ['graf', 'itens', 'nums', 'sig'].filter(k => meioOk[k]).slice(0, Math.max(1, IG_NL - 2));
@@ -2339,7 +2340,7 @@ async function igCarrossel(idea){
     } else if (tipo === 'nums'){
       rotulo(c, 'OS NÚMEROS', y); blocos(c, parts.nums, y + 40, Hh - 170 - OFF*1.5, 40);
     } else if (tipo === 'graf'){
-      rotulo(c, 'O GRÁFICO', y); y += 34;
+      rotulo(c, idea.foto ? 'A IMAGEM' : 'O GRÁFICO', y); y += 34;
       if (DG){ const lim = Hh - (Hh === 1350 ? 220 : Hh > 1500 ? 340 : 120), hG = Math.max(320, Math.min(Hh*0.5, lim - y - 30 - 3*52 - 110 - (igLegs(DG).length > 1 ? 90 : 0))); y += 30;
         const u = await igGraf(c, P, y, W - 2*P, hG, idea.chart, DG, M, F, idea); y += hG + u + 60;
         const fsG = igFonte(c, [idea.img || ''], W - 2*P, lim - y + 36, 36, 20, F, 500, 16, 0, 0); c.font = `500 ${fsG}px ${F}`; igTextoCor(c, idea.img || '', P, y, W - 2*P, fsG + 16, 99, '#ece6fb', '#fbbf24'); }
@@ -2495,7 +2496,16 @@ async function igGrafPainel(c, x, y, w, h, chartId, M, F, idea){
   return {alt: ok, usado: ly - (y + ok) + 24};
 }
 // desenha o gráfico do painel; se não der, cai no desenho simplificado
+// imagem escolhida por você (botão "Usar minha imagem"): entra inteira no espaço do gráfico, sem cortar
+async function igFotoDesenha(c, x, y, w, h, src){
+  const im = new Image(); await new Promise(r => { im.onload = r; im.onerror = r; im.src = src; }); if (!im.naturalWidth) return 0;
+  const k = Math.min(w/im.naturalWidth, h/im.naturalHeight), iw = im.naturalWidth*k, ih = im.naturalHeight*k, ix = x + (w - iw)/2;
+  c.save(); c.fillStyle = 'rgba(10,4,32,.80)'; c.beginPath(); c.roundRect(ix - 14, y - 14, iw + 28, ih + 28, 20); c.fill();
+  c.beginPath(); c.roundRect(ix, y, iw, ih, 12); c.clip(); c.drawImage(im, ix, y, iw, ih); c.restore(); return ih;
+}
+const IG_FOTO_D = {series:[], preco:false};
 async function igGraf(c, x, y, w, h, chartId, D, M, F, idea){
+  if (idea && idea.foto){ const ih = await igFotoDesenha(c, x, y, w, h, idea.foto); return ih - h + 24; }
   const r = await igGrafPainel(c, x, y, w, h, chartId, M, F, idea);
   if (r) return r.usado + (r.alt - h);
   return igDesenhaGraf(c, x, y, w, h, D, M, F);
@@ -2506,10 +2516,10 @@ async function igImagem(idea){
   try { await document.fonts.ready; } catch(e){}
   const W = IG_FMT[IG_F][0], Hh = IG_FMT[IG_F][1], cv = document.createElement('canvas'); cv.width = W; cv.height = Hh;
   const c = cv.getContext('2d'), F = 'Inter, system-ui, sans-serif', M = '"JetBrains Mono", ui-monospace, monospace', P = 140;
-  if (idea.tag === 'Notícia' && !idea.chart){ await igNoticia(c, W, Hh, idea, F, M, P); return cv; }
+  if (idea.tag === 'Notícia' && !idea.chart && !idea.foto){ await igNoticia(c, W, Hh, idea, F, M, P); return cv; }
   igFundo(c, W, Hh);
   const story = Hh > 1500, TOPO = story ? 250 : Hh === 1350 ? 70 : 0, LIM = Hh - (story ? 330 : Hh === 1350 ? 210 : 110), LW = W - 2*P;
-  const D = idea.chart ? igDados(idea.chart) : null, lay = D ? (idea.lay || 0) % IG_LAYOUTS.length : -1, corN = igCorNum(idea.num);
+  const D = idea.foto ? IG_FOTO_D : idea.chart ? igDados(idea.chart) : null, lay = D ? (idea.lay || 0) % IG_LAYOUTS.length : -1, corN = igCorNum(idea.num);
   c.save(); c.globalAlpha = .05; c.fillStyle = '#f7931a'; c.font = `900 ${Math.round(W*0.8)}px ${F}`; c.textAlign = 'right'; c.fillText('₿', W + 120, Hh*0.75); c.restore();
   c.textAlign = 'left'; c.fillStyle = '#c084fc'; c.font = `700 24px ${M}`; c.fillText((igMarca() + ' · ' + idea.tag).toUpperCase(), P, 100 + TOPO);
   const titulo = (y, fs, maxL) => { const t = String(idea.tit).toUpperCase(); fs = igLinhasFonte(c, t, LW, maxL, fs, 30, F, 900); c.font = `900 ${fs}px ${F}`; const tl = quebra(c, t, LW); c.fillStyle = '#ffffff'; tl.forEach((l, i) => c.fillText(l, P, y + i*(fs + 12))); return y + tl.length*(fs + 12); };
@@ -2722,6 +2732,7 @@ async function abreInsta(){
   const desenha = () => { const pv = $('#igPedTxt') ? $('#igPedTxt').value : '';
   L.innerHTML = idBar + pedBar + fmtBar + nlBar + maisBar + ideias.map((x, i) => `<div class="ig-it"><div class="ig-top"><span class="ig-n">${i+1}</span><span class="ig-tag">${esc(x.tag)}</span></div><h4>${esc(x.tit)}</h4><p class="ig-fmt">${esc(x.fmt || (x.chart ? 'Post único com o gráfico.' : 'Post em texto ou carrossel com os números.'))}</p>
     ${IG_MODO === 'diego' ? `<label class="ig-tw">Texto do tweet (vai na imagem, em cima do cartão)<textarea data-igtw="${i}" rows="3" spellcheck="false">${esc(x.tw || '')}</textarea></label>` : ''}
+    <div class="ig-foto"><label class="ig-fbt">${x.foto ? 'Trocar minha imagem' : 'Usar minha imagem'}<input type="file" accept="image/*" data-igfoto="${i}" hidden></label>${x.foto ? `<img src="${x.foto}" alt="Sua imagem"><button type="button" data-ig="fotorm" data-i="${i}">Tirar minha imagem</button><span class="nl-dica">entra no lugar do gráfico</span>` : '<span class="nl-dica">PNG ou JPG; entra no lugar do gráfico</span>'}</div>
     <label class="ig-gsel">Gráfico na imagem: <select data-igg="${i}"><option value="">Sem gráfico</option>${GRUPOS_G.map(([g, l]) => `<optgroup label="${esc(g)}">${l.map(([k, n]) => `<option value="${k}"${x.chart === k ? ' selected' : ''}${TEM_G[k] ? '' : ' disabled'}>${esc(n)}${TEM_G[k] ? '' : ' (sem dados)'}</option>`).join('')}</optgroup>`).join('')}</select></label>
     <textarea rows="7" spellcheck="false">${esc(x.leg)}</textarea>
     <div class="ig-ac"><button type="button" data-ig="cp" data-i="${i}">Copiar legenda</button>${x.ganchos ? `<button type="button" data-ig="gancho" data-i="${i}">Trocar gancho</button>` : ''}${IG_MODO === 'diego' ? '' : `<button type="button" data-ig="lay" data-i="${i}">Trocar layout</button>`}<button type="button" class="prim" data-ig="img" data-i="${i}">Gerar imagem</button><button type="button" class="prim" data-ig="car" data-i="${i}">Gerar carrossel</button><span class="ig-msg"></span></div><div class="ig-img"></div>
@@ -2731,6 +2742,15 @@ async function abreInsta(){
   L.oninput = ev => { if (ev.target.id === 'igArroba'){ IG_ID.arroba = ev.target.value.trim(); igSalvaId(); }
     if (ev.target.matches('textarea[data-igtw]')){ ideias[+ev.target.dataset.igtw].tw = ev.target.value; } };
   L.onchange = ev => {
+    const fi = ev.target.closest('input[data-igfoto]');
+    if (fi && fi.files && fi.files[0]){ const i = +fi.dataset.igfoto, x = ideias[i], it = fi.closest('.ig-it'), msg = it.querySelector('.ig-msg'), fr = new FileReader();
+      fr.onload = () => { const im = new Image(); im.onload = () => { // guarda reduzida (até 1600 px) para não pesar
+          const k = Math.min(1, 1600/Math.max(im.width, im.height)), cv = document.createElement('canvas'); cv.width = Math.round(im.width*k); cv.height = Math.round(im.height*k);
+          cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); x.foto = cv.toDataURL('image/jpeg', 0.92);
+          const vis = it.querySelector('.ig-img'), tinha = vis.querySelector('img') && !vis.querySelector('.ig-car'); desenha();
+          const it2 = L.querySelectorAll('.ig-it')[i]; if (it2){ it2.querySelector('.ig-msg').textContent = 'Sua imagem entra no lugar do gráfico.'; if (tinha) it2.querySelector('[data-ig="img"]').click(); } };
+        im.onerror = () => { msg.textContent = 'Não consegui abrir essa imagem. Use PNG ou JPG.'; }; im.src = fr.result; };
+      fr.readAsDataURL(fi.files[0]); return; }
     const sg = ev.target.closest('select[data-igg]');
     if (sg){ const i = +sg.dataset.igg, x = ideias[i], it = sg.closest('.ig-it'), msg = it.querySelector('.ig-msg'); x.chart = sg.value || null;
       msg.textContent = x.chart ? (igDados(x.chart) ? 'Gráfico trocado.' : 'Sem dados desse gráfico no painel agora: a imagem sai sem gráfico.') : 'Imagem sem gráfico.';
@@ -2748,6 +2768,7 @@ async function abreInsta(){
     const bn = ev.target.closest('[data-ignl]'); if (bn){ IG_NL = +bn.dataset.ignl; try { localStorage.setItem('ocp_ig_nl', String(IG_NL)); } catch(e){} L.querySelectorAll('[data-ignl]').forEach(x => x.classList.toggle('on', x === bn)); L.querySelectorAll('.ig-car').forEach(x => x.closest('.ig-img').innerHTML = ''); return; }
     const bf = ev.target.closest('[data-igf]'); if (bf){ IG_F = bf.dataset.igf; L.querySelectorAll('[data-igf]').forEach(x => x.classList.toggle('on', x === bf)); L.querySelectorAll('.ig-img').forEach(x => x.innerHTML = ''); return; }
     const b = ev.target.closest('[data-ig]'); if (!b) return; const it = b.closest('.ig-it'), i = +b.dataset.i, msg = it.querySelector('.ig-msg');
+    if (b.dataset.ig === 'fotorm'){ ideias[i].foto = null; desenha(); const it2 = L.querySelectorAll('.ig-it')[i]; if (it2) it2.querySelector('.ig-msg').textContent = 'Imagem tirada: volta o gráfico.'; return; }
     if (b.dataset.ig === 'cp'){ const t = it.querySelector('textarea:not([data-igtw])'); try { await navigator.clipboard.writeText(t.value); msg.textContent = 'Legenda copiada.'; } catch(e){ t.focus(); t.select(); msg.textContent = 'Texto selecionado: use Ctrl+C.'; } return; }
     if (b.dataset.ig === 'tit3'){ const op = igTitulos(ideias[i]), bx = it.querySelector('.ig-tits');
       bx.innerHTML = op.length ? '<span class="r-nome">Escolha um título</span>' + op.map(t => `<button type="button" class="chip" data-ig="tsel" data-i="${i}">${esc(t)}</button>`).join('') : ''; msg.textContent = op.length ? 'Clique de novo para ver outras 3 opções.' : 'Sem outras opções de título.'; return; }
@@ -2762,7 +2783,7 @@ async function abreInsta(){
       if (!ks.length){ msg.textContent = 'Sem gráficos com dados agora.'; return; }
       x.chart = ks[(ks.indexOf(x.chart) + 1) % ks.length]; const sel = it.querySelector('select[data-igg]'); if (sel) sel.value = x.chart;
       msg.textContent = 'Gráfico: ' + (IG_GRAF[x.chart] || x.chart) + '.' + (igRefaz(it) ? '' : ' Clique em Gerar imagem para ver.'); return; }
-    if (b.dataset.ig === 'lay'){ const x = ideias[i]; if (!x.chart){ msg.textContent = 'Escolha um gráfico para trocar o layout.'; return; } x.lay = ((x.lay || 0) + 1) % IG_LAYOUTS.length; msg.textContent = 'Layout: ' + IG_LAYOUTS[x.lay] + '.';
+    if (b.dataset.ig === 'lay'){ const x = ideias[i]; if (!x.chart && !x.foto){ msg.textContent = 'Escolha um gráfico para trocar o layout.'; return; } x.lay = ((x.lay || 0) + 1) % IG_LAYOUTS.length; msg.textContent = 'Layout: ' + IG_LAYOUTS[x.lay] + '.';
       if (it.querySelector('.ig-img img') && !it.querySelector('.ig-car')) it.querySelector('[data-ig="img"]').click(); return; }
     if (b.dataset.ig === 'gancho'){ if (igTrocaGancho(ideias[i], it.querySelector('textarea:not([data-igtw])'))) msg.textContent = 'Gancho ' + (ideias[i].gi + 1) + ' de ' + ideias[i].ganchos.length + '.'; return; }
     if (b.dataset.ig === 'car'){
