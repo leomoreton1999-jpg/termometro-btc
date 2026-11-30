@@ -2193,9 +2193,8 @@ function igTrocaGancho(x, ta){
 }
 function igFundo(c, W, Hh){   // identidade roxa do @construindocrypto
   const g = c.createLinearGradient(0, 0, W*0.4, Hh); g.addColorStop(0, '#2a0f5c'); g.addColorStop(0.55, '#150838'); g.addColorStop(1, '#0a0420'); c.fillStyle = g; c.fillRect(0, 0, W, Hh);
-  const r1 = c.createRadialGradient(W*0.85, Hh*0.08, 10, W*0.85, Hh*0.08, W*0.75); r1.addColorStop(0, 'rgba(168,85,247,.45)'); r1.addColorStop(1, 'rgba(168,85,247,0)'); c.fillStyle = r1; c.fillRect(0, 0, W, Hh);
-  const r2 = c.createRadialGradient(W*0.1, Hh*0.95, 10, W*0.1, Hh*0.95, W*0.7); r2.addColorStop(0, 'rgba(59,130,246,.28)'); r2.addColorStop(1, 'rgba(59,130,246,0)'); c.fillStyle = r2; c.fillRect(0, 0, W, Hh);
-  c.strokeStyle = 'rgba(192,132,252,.06)'; c.lineWidth = 1; for (let x = 0; x < W; x += 60){ c.beginPath(); c.moveTo(x, 0); c.lineTo(x, Hh); c.stroke(); } for (let y = 0; y < Hh; y += 60){ c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
+  const r1 = c.createRadialGradient(W*0.85, Hh*0.08, 10, W*0.85, Hh*0.08, W*0.75); r1.addColorStop(0, 'rgba(168,85,247,.32)'); r1.addColorStop(1, 'rgba(168,85,247,0)'); c.fillStyle = r1; c.fillRect(0, 0, W, Hh);
+  const r2 = c.createRadialGradient(W*0.1, Hh*0.95, 10, W*0.1, Hh*0.95, W*0.7); r2.addColorStop(0, 'rgba(59,130,246,.16)'); r2.addColorStop(1, 'rgba(59,130,246,0)'); c.fillStyle = r2; c.fillRect(0, 0, W, Hh);
 }
 function igMarca(){ const a = igArroba(); return a ? a.toUpperCase() : 'ON CRYPTO PRO'; }
 function igTextoCor(c, txt, x, y, maxW, lh, maxL, cor, corN){   // quebra de linha com números em destaque
@@ -2474,10 +2473,22 @@ async function igGrafPainel(c, x, y, w, h, chartId, M, F, idea){
     if (svg){
       svg.querySelectorAll('text').forEach(t => { const cs = getComputedStyle(t); t.setAttribute('style', `fill:${cs.fill};font-family:${M};font-size:${cs.fontSize};font-weight:${cs.fontWeight}`); });
       svg.querySelectorAll('.alvo,.cruz,.cruzh').forEach(e => e.remove()); svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+      // mais limpo: some número do eixo que fica embaixo das etiquetas de valor, e no eixo do preço fica um sim, um não quando há muitos
+      try {
+        const rs = [...svg.querySelectorAll('rect')].filter(r => { const f = r.getAttribute('fill') || getComputedStyle(r).fill || '', bb = r.getBBox(); return bb.height < 40 && bb.width < 160 && bb.width > 20 && f && !/none|transparent|rgba\(0, 0, 0, 0\)/.test(f); });
+        const etq = rs.map(r => r.getBBox()), rot = new Set();
+        // texto da etiqueta = o texto desenhado logo depois do retângulo, ou o que cai no meio dele
+        rs.forEach(r => { let n = r.nextElementSibling; while (n && n.tagName !== 'text' && n.tagName !== 'rect') n = n.nextElementSibling; if (n && n.tagName === 'text') rot.add(n); });
+        const cruza = (b, r) => b.x < r.x + r.width && b.x + b.width > r.x && b.y < r.y + r.height + 4 && b.y + b.height > r.y - 4;
+        const sw0 = +svg.getAttribute('width'), dir = [];
+        svg.querySelectorAll('text').forEach(t => { if (rot.has(t)) return; const b = t.getBBox(); if (etq.some(r => cruza(b, r))){ t.remove(); return; } if (b.x > sw0*0.8) dir.push([b.y, t]); });
+        if (dir.length > 5) dir.sort((p, q) => p[0] - q[0]).forEach(([, t], k) => { if (k % 2) t.remove(); });
+      } catch(e){}
       const sw = +svg.getAttribute('width'), sh = +svg.getAttribute('height'), img = new Image();
       await new Promise(r => { img.onload = r; img.onerror = r; img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg)); });
       if (img.naturalWidth && sw && sh){ const k = w/sw;
-        c.fillStyle = 'rgba(10,4,32,.80)'; c.beginPath(); c.roundRect(x - 18, y - 18, w + 36, sh*k + 36, 20); c.fill();
+        if (idea._claro){ c.fillStyle = 'rgba(10,4,32,.80)'; c.beginPath(); c.roundRect(x - 18, y - 18, w + 36, sh*k + 36, 20); c.fill(); }
+        else { c.fillStyle = 'rgba(255,255,255,.03)'; c.strokeStyle = 'rgba(192,132,252,.16)'; c.lineWidth = 1.5; c.beginPath(); c.roundRect(x - 18, y - 18, w + 36, sh*k + 36, 16); c.fill(); c.stroke(); }
         c.drawImage(img, x, y, w, sh*k); ok = sh*k; }
     }
   } catch(e){}
@@ -2490,10 +2501,10 @@ async function igGrafPainel(c, x, y, w, h, chartId, M, F, idea){
   // legenda igual à do painel
   const legs = (def.leg || []).map(([t, cr, n], k) => ({n, cor: k === 0 && cg ? cg : cr, off: serOff(chartId, k)})).filter(l => !l.off);
   if (def.ind !== 'btc_preco' && mostraPreco) legs.push({n:'Preço do BTC', cor:'#ffffff'});
-  let lx = x, ly = y + ok + 62; c.font = `600 26px ${F}`; c.textAlign = 'left';
+  let lx = x, ly = y + ok + 52; c.font = `500 22px ${F}`; c.textAlign = 'left';
   legs.forEach(l => { const t = String(l.n).replace(/\s*\(.*?\)/g, ''), tw = c.measureText(t).width + 50; if (lx + tw > x + w){ lx = x; ly += 40; }
-    c.fillStyle = l.cor; c.fillRect(lx, ly - 10, 30, 7); if (idea._claro && /^#f/i.test(l.cor)){ c.strokeStyle = '#0f1419'; c.lineWidth = 1.5; c.strokeRect(lx, ly - 10, 30, 7); }
-    c.fillStyle = idea._claro ? '#536471' : '#ddd3f7'; c.fillText(t, lx + 40, ly); lx += tw + 14; });
+    c.fillStyle = l.cor; c.fillRect(lx, ly - 9, 26, 5); if (idea._claro && /^#f/i.test(l.cor)){ c.strokeStyle = '#0f1419'; c.lineWidth = 1.5; c.strokeRect(lx, ly - 10, 30, 7); }
+    c.fillStyle = idea._claro ? '#536471' : '#b9addb'; c.fillText(t, lx + 36, ly); lx += tw + 10; });
   return {alt: ok, usado: ly - (y + ok) + 24};
 }
 // desenha o gráfico do painel; se não der, cai no desenho simplificado
@@ -2501,7 +2512,7 @@ async function igGrafPainel(c, x, y, w, h, chartId, M, F, idea){
 async function igFotoDesenha(c, x, y, w, h, src){
   const im = new Image(); await new Promise(r => { im.onload = r; im.onerror = r; im.src = src; }); if (!im.naturalWidth) return 0;
   const k = Math.min(w/im.naturalWidth, h/im.naturalHeight), iw = im.naturalWidth*k, ih = im.naturalHeight*k, ix = x + (w - iw)/2;
-  c.save(); c.fillStyle = 'rgba(10,4,32,.80)'; c.beginPath(); c.roundRect(ix - 14, y - 14, iw + 28, ih + 28, 20); c.fill();
+  c.save(); c.fillStyle = 'rgba(255,255,255,.03)'; c.strokeStyle = 'rgba(192,132,252,.16)'; c.lineWidth = 1.5; c.beginPath(); c.roundRect(ix - 14, y - 14, iw + 28, ih + 28, 16); c.fill(); c.stroke();
   c.beginPath(); c.roundRect(ix, y, iw, ih, 12); c.clip(); c.drawImage(im, ix, y, iw, ih); c.restore(); return ih;
 }
 const IG_FOTO_D = {series:[], preco:false};
@@ -2522,12 +2533,11 @@ async function igImagem(idea){
   igFundo(c, W, Hh);
   const story = Hh > 1500, TOPO = story ? 250 : Hh === 1350 ? 70 : 0, LIM = Hh - (story ? 330 : Hh === 1350 ? 210 : 110), LW = W - 2*P;
   const D = idea.foto ? IG_FOTO_D : idea.chart ? igDados(idea.chart) : null, lay = D ? (idea.lay || 0) % IG_LAYOUTS.length : -1, corN = igCorNum(idea.num);
-  c.save(); c.globalAlpha = .05; c.fillStyle = '#f7931a'; c.font = `900 ${Math.round(W*0.8)}px ${F}`; c.textAlign = 'right'; c.fillText('₿', W + 120, Hh*0.75); c.restore();
   c.textAlign = 'left'; c.fillStyle = '#c084fc'; c.font = `700 24px ${M}`; c.fillText((igMarca() + ' · ' + idea.tag).toUpperCase(), P, 100 + TOPO);
   const titulo = (y, fs, maxL) => { const t = String(idea.tit).toUpperCase(); fs = igLinhasFonte(c, t, LW, maxL, fs, 30, F, 900); c.font = `900 ${fs}px ${F}`; const tl = quebra(c, t, LW); c.fillStyle = '#ffffff'; tl.forEach((l, i) => c.fillText(l, P, y + i*(fs + 12))); return y + tl.length*(fs + 12); };
   const tamN = {P:0.7, M:1, G:1.35}[idea.tamNum] || 1, semNum = idea.tamNum === 'oculto';
   const numero = (y, fs) => { if (!idea.num || semNum) return y; fs = Math.round(fs*tamN); c.font = `800 ${fs}px ${M}`; let f = fs; while (c.measureText(idea.num).width > LW && f > 60){ f -= 8; c.font = `800 ${f}px ${M}`; }
-    c.save(); c.shadowColor = corN; c.shadowBlur = 30; c.fillStyle = corN; c.fillText(idea.num, P, y + f*0.82); c.restore(); return y + f*0.82; };
+    c.fillStyle = corN; c.fillText(idea.num, P, y + f*0.82); return y + f*0.82; };
   const sub = (y, fs) => { if (!idea.sub || semNum) return y; fs = igLinhasFonte(c, idea.sub, LW, 2, fs, 22, F, 500); c.fillStyle = '#ddd3f7'; c.font = `500 ${fs}px ${F}`; const ls = quebra(c, idea.sub, LW); ls.forEach((l, i) => c.fillText(l, P, y + fs + i*(fs + 10))); return y + ls.length*(fs + 10) + 6; };
   const temTexto = !!idea.img && !idea.semTexto;
   const altTexto = (fs) => temTexto ? igMede(c, [idea.img], LW, fs, F, 500, 14, 0, 0) : 0;
