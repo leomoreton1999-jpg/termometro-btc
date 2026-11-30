@@ -2342,7 +2342,7 @@ async function igCarrossel(idea){
       rotulo(c, 'OS NÚMEROS', y); blocos(c, parts.nums, y + 40, Hh - 170 - OFF*1.5, 40);
     } else if (tipo === 'graf'){
       rotulo(c, idea.foto ? 'A IMAGEM' : 'O GRÁFICO', y); y += 34;
-      if (DG){ const lim = Hh - (Hh === 1350 ? 220 : Hh > 1500 ? 340 : 120), hG = Math.max(320, Math.min(Hh*0.5, lim - y - 30 - 3*52 - 110 - (igLegs(DG).length > 1 ? 90 : 0))); y += 30;
+      if (DG){ const lim = Hh - (Hh === 1350 ? 220 : Hh > 1500 ? 340 : 120), hG = idea.foto ? Math.max(320, Math.min((W - 2*P)*(await igFotoProp(idea.foto)), lim - y - 30 - 2*44 - 40)) : Math.max(320, Math.min(Hh*0.5, lim - y - 30 - 3*52 - 110 - (igLegs(DG).length > 1 ? 90 : 0))); y += 30;
         const u = await igGraf(c, P, y, W - 2*P, hG, idea.chart, DG, M, F, idea); y += hG + u + 60;
         const fsG = igFonte(c, [idea.img || ''], W - 2*P, lim - y + 36, 36, 20, F, 500, 16, 0, 0); c.font = `500 ${fsG}px ${F}`; igTextoCor(c, idea.img || '', P, y, W - 2*P, fsG + 16, 99, '#ece6fb', '#fbbf24'); }
       else {
@@ -2505,6 +2505,7 @@ async function igFotoDesenha(c, x, y, w, h, src){
   c.beginPath(); c.roundRect(ix, y, iw, ih, 12); c.clip(); c.drawImage(im, ix, y, iw, ih); c.restore(); return ih;
 }
 const IG_FOTO_D = {series:[], preco:false};
+async function igFotoProp(src){ const im = new Image(); await new Promise(r => { im.onload = r; im.onerror = r; im.src = src; }); return im.naturalWidth ? im.naturalHeight/im.naturalWidth : 0.6; }
 async function igGraf(c, x, y, w, h, chartId, D, M, F, idea){
   if (idea && idea.foto){ const ih = await igFotoDesenha(c, x, y, w, h, idea.foto); return ih - h + 24; }
   const r = await igGrafPainel(c, x, y, w, h, chartId, M, F, idea);
@@ -2536,9 +2537,16 @@ async function igImagem(idea){
     y = titulo(y + 30, 44, 3) + 20; y = numero(y, 96) + 30; y = sub(y, 30) + 40;
     // o texto da imagem entra inteiro: reserva o espaço dele antes do gráfico (o gráfico encolhe, até um mínimo)
     // ordem: texto a 30px se o gráfico ficar com ≥ 30% da altura; senão o gráfico encolhe até 18%; só então a letra diminui
-    const leg = 120 + (igLegs(D).length > 2 ? 40 : 0), livre = LIM - y - leg - 24;
-    let fsT = 30; if (temTexto){ if (livre - altTexto(30) < Hh*0.18){ while (fsT > 18 && livre - altTexto(fsT) < Hh*0.18) fsT -= 2; } }
-    const hG = Math.max(Math.round(Hh*0.16), temTexto ? livre - altTexto(fsT) : livre + 24);
+    const leg = idea.foto ? 0 : 120 + (igLegs(D).length > 2 ? 40 : 0), livre = LIM - y - leg - 24;
+    let fsT = 30, hG;
+    if (idea.foto){   // sua imagem: ocupa a largura toda; o texto encolhe antes da imagem
+      const hQuer = LW*(await igFotoProp(idea.foto)), alvo = Math.min(hQuer, Hh*0.5);
+      if (temTexto) while (fsT > 20 && livre - altTexto(fsT) - 30 < alvo) fsT -= 2;
+      hG = Math.max(Math.round(Hh*0.2), Math.min(hQuer, livre - (temTexto ? altTexto(fsT) + 30 : 0)));
+    } else {
+      if (temTexto){ if (livre - altTexto(30) < Hh*0.18){ while (fsT > 18 && livre - altTexto(fsT) < Hh*0.18) fsT -= 2; } }
+      hG = Math.max(Math.round(Hh*0.16), temTexto ? livre - altTexto(fsT) : livre + 24);
+    }
     const u = await igGraf(c, P, y, LW, hG, idea.chart, D, M, F, idea); y += hG + u + 20; texto(y, fsT, LIM);
   } else if (lay === 1){   // gráfico em tela cheia
     y = titulo(y + 30, 46, 3) + 50;
@@ -2546,7 +2554,7 @@ async function igImagem(idea){
     c.font = `800 44px ${M}`; const nw = idea.num && !semNum ? c.measureText(idea.num).width + 24 : 0, wS = LW - nw;
     const fsS = idea.sub && !semNum ? igLinhasFonte(c, idea.sub, wS, 2, 30, 22, F, 500) : 30; c.font = `500 ${fsS}px ${F}`;
     const lsS = idea.sub && !semNum ? quebra(c, idea.sub, wS) : [], hNum = idea.num && !semNum ? Math.max(56, lsS.length*(fsS + 10) + 14) : 0;
-    const hG = Math.max(300, LIM - y - 120 - hNum - (igLegs(D).length > 1 ? 90 : 0)), u = await igGraf(c, P, y, LW, hG, idea.chart, D, M, F, idea); y += hG + u + 10;
+    const hG = Math.max(300, LIM - y - (idea.foto ? 40 : 120) - hNum - (igLegs(D).length > 1 ? 90 : 0)), u = await igGraf(c, P, y, LW, hG, idea.chart, D, M, F, idea); y += hG + u + 10;
     if (idea.num && !semNum){ c.font = `800 44px ${M}`; c.fillStyle = corN; c.fillText(idea.num, P, y + 44); c.fillStyle = '#ddd3f7'; c.font = `500 ${fsS}px ${F}`; lsS.forEach((l, k) => c.fillText(l, P + nw, y + 40 + k*(fsS + 10))); }
   } else {   // sem gráfico: número + itens em blocos
     y = titulo(y + 30, 50, 4) + 30; y = numero(y, 110) + 34; y = sub(y, 32) + 40;
