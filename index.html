@@ -5311,7 +5311,7 @@ function nlGera(forca){
   L.push('🌍 Macro Outlook', '', mac || '[escreva o Macro Outlook ao lado]', '');
   const sel = nlLista().filter(n => NL.sel && NL.sel.includes(n.url || n.titulo));
   L.push('📰 Notícias', '');
-  if (sel.length) sel.forEach((n, i) => { const r = nlFrase(n.resumo, 260); L.push((i+1) + '- ' + n.titulo.replace(/[.\s]+$/, '') + '.' + (r ? ' ' + r : ''), ''); });
+  if (sel.length) sel.forEach((n, i) => { const r = nlFrase(n.resumo, 260), link = /^https?:\/\//.test(n.url || '') ? n.url : ''; L.push((i+1) + '- ' + n.titulo.replace(/[.\s]+$/, '') + '.' + (r ? ' ' + r : '')); if (link) L.push('🔗 ' + link); L.push(''); });
   else L.push('[marque as notícias ao lado]', '');
   L.push('Se tiver alguma dúvida ou demanda, estou à disposição!');
   ta.value = L.join('\n'); NL.editado = false; $('#nlMsg').textContent = '';
