@@ -218,6 +218,7 @@ const BUSCAS = [
   S('lth_realized_price', '/btc/lifespan/lth_realized_price', {desde: '2011-01-01'}),
   S('true_market_mean', '/btc/lifespan/true_market_mean_price', {desde: '2011-01-01'}),
   S('cvdd', '/btc/lifespan/cvdd', {desde: '2011-01-01'}),
+  S('balanced_price', '/btc/lifespan/balanced_price', {desde: '2011-01-01'}),
   S('active_realized_price', '/btc/lifespan/active_realized_price'),
   S('investor_price', '/btc/lifespan/investor_price'),
   S('alpha_price', '/btc/lifespan/alpha_price'),
