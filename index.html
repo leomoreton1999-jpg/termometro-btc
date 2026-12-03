@@ -4205,8 +4205,8 @@ const ONC_FLU = [
 ];
 const ONC = [
   {id:'oPd', tit:'Dinâmica de preço on-chain', tipo:'multi', per:'0',
-    series:[{ind:'realized_price', nome:'Preço realizado (custo médio de todos)', cor:'#22c55e'}, {ind:'sth_realized_price', nome:'Custo dos curto prazo (STH)', cor:'#f97316'}, {ind:'lth_realized_price', nome:'Custo dos longo prazo (LTH)', cor:'#f5b301'}, {ind:'true_market_mean', nome:'Média verdadeira de mercado', cor:'#a78bfa'}, {calc:mm200s, nome:'Média de 200 semanas', cor:'#22d3ee', tracejado:true}],
-    leg:[['lin','#22c55e','Preço realizado'],['lin','#f97316','STH realized price'],['lin','#f5b301','LTH realized price'],['lin','#a78bfa','True Market Mean'],['lin','#22d3ee','Média de 200 semanas']],
+    series:[{ind:'realized_price', nome:'Preço realizado (custo médio de todos)', cor:'#22c55e'}, {ind:'sth_realized_price', nome:'Custo dos curto prazo (STH)', cor:'#f97316'}, {ind:'lth_realized_price', nome:'Custo dos longo prazo (LTH)', cor:'#f5b301'}, {ind:'true_market_mean', nome:'Média verdadeira de mercado', cor:'#a78bfa'}, {calc:mm200s, nome:'Média de 200 semanas', cor:'#22d3ee', tracejado:true}, {ind:'cvdd', nome:'CVDD (piso histórico)', cor:'#f472b6'}],
+    leg:[['lin','#22c55e','Preço realizado'],['lin','#f97316','STH realized price'],['lin','#f5b301','LTH realized price'],['lin','#a78bfa','True Market Mean'],['lin','#22d3ee','Média de 200 semanas'],['lin','#f472b6','CVDD']],
     sinal:() => { const p = ultimo('btc_preco'), st = ultimo('sth_realized_price'), lt = ultimo('lth_realized_price'); if (!p || !st) return null;
       return p[1] > st[1] ? S('ajuda', `Preço ${sinal((p[1]/st[1]-1)*100,1,'%')} acima do custo dos novos compradores`) : lt && p[1] < lt[1] ? S('neutro', 'Preço abaixo do custo dos holders de longo prazo: zona historicamente de fundo') : S('contra', `Preço ${sinal((p[1]/st[1]-1)*100,1,'%')} abaixo do custo dos novos compradores`); },
     ler:() => { const p = ultimo('btc_preco'); if (!p) return ''; const w2 = mm200s(), it = [['true_market_mean','média verdadeira de mercado'],['sth_realized_price','custo dos curto prazo'],['_200s','média de 200 semanas'],['realized_price','custo médio de todos'],['lth_realized_price','custo dos longo prazo']].map(([k,n]) => { const u = k === '_200s' ? (w2 ? w2[w2.length-1] : null) : ultimo(k); return u ? `${n} <b>$${fmtNum(u[1],0)}</b> (preço ${sinal((p[1]/u[1]-1)*100,1,'%')})` : ''; }).filter(Boolean);
@@ -4718,6 +4718,7 @@ const CATALOGO = [
   {g:'On-chain', ind:'investor_price', nome:'Preço do investidor', fmt:v=>'$'+fmtNum(v,0), dica:'Custo médio das moedas em circulação econômica, sem moedas perdidas.'},
   {g:'On-chain', ind:'alpha_price', nome:'Preço Alpha', fmt:v=>'$'+fmtNum(v,0), dica:'Modelo de João Wedson que funciona como teto teórico de valuation.'},
   {g:'On-chain', ind:'lth_supply_in_profit_pct', nome:'LTH: % da oferta no lucro', fmt:v=>fmtNum(v*100,1)+'%', dica:'Parte da oferta dos holders de longo prazo que está no lucro.'},
+  {g:'On-chain', ind:'cvdd', nome:'CVDD', fmt:v=>'$'+fmtNum(v,0), dica:'Cumulative Value Days Destroyed: piso de longo prazo pelo gasto dos holders; o preço tocou ou chegou perto dele nos fundos de ciclo.'},
   {g:'On-chain', ind:'sth_supply_in_profit_pct', nome:'STH: % da oferta no lucro', fmt:v=>fmtNum(v*100,1)+'%', dica:'Parte da oferta dos holders de curto prazo que está no lucro.'},
   {g:'On-chain', ind:'struct_res_inf', nome:'Bandas estruturais: base da resistência', fmt:v=>'$'+fmtNum(v,0), dica:'Borda de baixo da zona de resistência das Structural Market Bands.'},
   {g:'On-chain', ind:'struct_sup_sup', nome:'Bandas estruturais: topo do suporte', fmt:v=>'$'+fmtNum(v,0), dica:'Borda de cima da zona de suporte das Structural Market Bands.'},
