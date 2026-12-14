@@ -4659,9 +4659,10 @@ document.addEventListener('click', ev => {
 });
 
 /* ================= TRADINGVIEW (widget gratuito, carrega só quando a aba abre) ================= */
-const TV_MOEDAS = [['BTC','BINANCE:BTCUSDT','Bitcoin'],['ETH','BINANCE:ETHUSDT','Ethereum'],['SOL','BINANCE:SOLUSDT','Solana'],['MSTR','NASDAQ:MSTR','Strategy'],['HYPE','BYBIT:HYPEUSDT','Hyperliquid'],['AAVE','BINANCE:AAVEUSDT','Aave'],['PENDLE','BINANCE:PENDLEUSDT','Pendle'],['SYRUP','BINANCE:SYRUPUSDT','Maple (Syrup)'],['LIT','BYBIT:LITUSDT','Lighter'],['COIN','NASDAQ:COIN','Coinbase'],['OURO','OANDA:XAUUSD','Ouro (XAU/USD)'],['S&P 500','OANDA:SPX500USD','S&P 500'],['DÓLAR','BINANCE:USDCBRL','USDC/BRL'],['BRENT','OANDA:BCOUSD','Petróleo Brent'],['DIME','MEXC:DIMEUSDT','Paradex']];
+const TV_MOEDAS = [['BTC','BINANCE:BTCUSDT','Bitcoin'],['ETH','BINANCE:ETHUSDT','Ethereum'],['SOL','BINANCE:SOLUSDT','Solana'],['MSTR','NASDAQ:MSTR','Strategy'],['HYPE','BYBIT:HYPEUSDT','Hyperliquid'],['AAVE','BINANCE:AAVEUSDT','Aave'],['PENDLE','BINANCE:PENDLEUSDT','Pendle'],['SYRUP','BINANCE:SYRUPUSDT','Maple (Syrup)'],['LIT','BYBIT:LITUSDT','Lighter'],['COIN','NASDAQ:COIN','Coinbase'],['OURO','OANDA:XAUUSD','Ouro (XAU/USD)'],['S&P 500','OANDA:SPX500USD','S&P 500'],['DÓLAR','BINANCE:USDCBRL','USDC/BRL'],['BRENT','OANDA:BCOUSD','Petróleo Brent'],['DIME','DEXSCREENER:solana/6kpS4gD8hr58aXY7SoEB2ZqPNaWUKj2novvE6aTAb2XE','Paradex']];
 let TV_SIM = lsGetSeguro('ocp_tv_sim', 'BINANCE:BTCUSDT'), TV_FEITO = '';
 if (TV_SIM === 'COINBASE:LITUSD') TV_SIM = 'BYBIT:LITUSDT';
+if (TV_SIM === 'MEXC:DIMEUSDT') TV_SIM = TV_MOEDAS.find(m => m[0] === 'DIME')[1];
 if (!TV_MOEDAS.some(m => m[1] === TV_SIM)) TV_SIM = 'BINANCE:BTCUSDT';
 function lsGetSeguro(k, d){ try { return localStorage.getItem(k) || d; } catch(e){ return d; } }
 function tvAbre(forcar){
@@ -4669,6 +4670,12 @@ function tvAbre(forcar){
   $('#tvMoedas').innerHTML = TV_MOEDAS.map(([n, s, t]) => `<button type="button" data-tv="${s}" title="${t}" class="${s === TV_SIM ? 'on' : ''}" aria-pressed="${s === TV_SIM}">${n}</button>`).join('');
   { const n = TV_MOEDAS.find(m => m[1] === TV_SIM); $('#tvNome').textContent = (n ? n[0] + (n[2] && n[2] !== n[0] ? ' (' + n[2] + ')' : '') : TV_SIM.split(':').pop()) + ' · ' + TV_SIM.split(':')[0].toLowerCase().replace(/^./, c => c.toUpperCase()); }
   if (TV_FEITO === TV_SIM && !forcar) return; TV_FEITO = TV_SIM;
+  // DIME não está no TradingView: gráfico da DexScreener (pool DIME/USDC na Meteora, Solana; mesmo preço da Paradex)
+  if (TV_SIM.startsWith('DEXSCREENER:')){
+    const par = TV_SIM.slice(12);
+    el.innerHTML = `<iframe src="https://dexscreener.com/${par}?embed=1&loadChartSettings=0&trades=0&tabs=0&info=0&chartLeftToolbar=1&chartTheme=dark&theme=dark&chartStyle=1&chartType=usd&interval=1D" title="Gráfico da DIME na DexScreener" style="width:100%;height:100%;border:0;display:block" loading="lazy"></iframe>`;
+    return;
+  }
   const cfg = {autosize: true, symbol: TV_SIM, interval: 'D', timezone: 'America/Sao_Paulo', theme: 'dark', style: '1', locale: 'br', backgroundColor: '#111316', gridColor: 'rgba(255,255,255,0.05)',
     allow_symbol_change: true, hide_side_toolbar: false, withdateranges: true, details: false, calendar: false, hide_volume: false, save_image: true, support_host: 'https://www.tradingview.com',
     studies: ['STD;EMA', 'STD;Bollinger_Bands', 'STD;RSI', 'STD;MACD']};
