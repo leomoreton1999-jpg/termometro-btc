@@ -4659,7 +4659,7 @@ document.addEventListener('click', ev => {
 });
 
 /* ================= TRADINGVIEW (widget gratuito, carrega só quando a aba abre) ================= */
-const TV_MOEDAS = [['BTC','BINANCE:BTCUSDT','Bitcoin'],['ETH','BINANCE:ETHUSDT','Ethereum'],['SOL','BINANCE:SOLUSDT','Solana'],['MSTR','NASDAQ:MSTR','Strategy'],['HYPE','BYBIT:HYPEUSDT','Hyperliquid'],['AAVE','BINANCE:AAVEUSDT','Aave'],['PENDLE','BINANCE:PENDLEUSDT','Pendle'],['SYRUP','BINANCE:SYRUPUSDT','Maple (Syrup)'],['LIT','BYBIT:LITUSDT','Lighter'],['COIN','NASDAQ:COIN','Coinbase'],['OURO','OANDA:XAUUSD','Ouro (XAU/USD)'],['S&P 500','OANDA:SPX500USD','S&P 500'],['DÓLAR','BINANCE:USDCBRL','USDC/BRL'],['BRENT','OANDA:BCOUSD','Petróleo Brent'],['DIME','DEXSCREENER:solana/6kpS4gD8hr58aXY7SoEB2ZqPNaWUKj2novvE6aTAb2XE','Paradex']];
+const TV_MOEDAS = [['BTC','BINANCE:BTCUSDT','Bitcoin'],['ETH','BINANCE:ETHUSDT','Ethereum'],['SOL','BINANCE:SOLUSDT','Solana'],['MSTR','NASDAQ:MSTR','Strategy'],['HYPE','BYBIT:HYPEUSDT','Hyperliquid'],['AAVE','BINANCE:AAVEUSDT','Aave'],['PENDLE','BINANCE:PENDLEUSDT','Pendle'],['SYRUP','BINANCE:SYRUPUSDT','Maple (Syrup)'],['LIT','BYBIT:LITUSDT','Lighter'],['COIN','NASDAQ:COIN','Coinbase'],['OURO','OANDA:XAUUSD','Ouro (XAU/USD)'],['S&P 500','OANDA:SPX500USD','S&P 500'],['DÓLAR','BINANCE:USDCBRL','USDC/BRL'],['BRENT','OANDA:BCOUSD','Petróleo Brent'],['DXY','TVC:DXY','Índice do dólar'],['DIME','DEXSCREENER:solana/6kpS4gD8hr58aXY7SoEB2ZqPNaWUKj2novvE6aTAb2XE','Paradex']];
 let TV_SIM = lsGetSeguro('ocp_tv_sim', 'BINANCE:BTCUSDT'), TV_FEITO = '';
 if (TV_SIM === 'COINBASE:LITUSD') TV_SIM = 'BYBIT:LITUSDT';
 if (TV_SIM === 'MEXC:DIMEUSDT') TV_SIM = TV_MOEDAS.find(m => m[0] === 'DIME')[1];
