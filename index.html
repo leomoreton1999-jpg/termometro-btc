@@ -1252,7 +1252,7 @@ footer.legal{letter-spacing:.01em}
   <div class="sec-cab"><span class="sec-tag">TRADINGVIEW</span><h2>Gráfico avançado</h2></div>
   <div class="tv-moedas" id="tvMoedas" role="group" aria-label="Moeda do gráfico"></div>
   <div class="fut tv-box" id="w_tv"><div class="fut-cab"><div class="fut-tit"><span class="fut-btc"><i></i>TV</span><span id="tvNome">Gráfico avançado</span></div></div><div id="tvGraf" class="tv-graf"><p class="vazio">Carregando o gráfico do TradingView…</p></div></div>
-  <p class="fonte-sec">Gráfico e dados do TradingView, ao vivo. Já abre com médias móveis (EMA 21 e 200), Bandas de Bollinger, volume, RSI e MACD; use o botão de indicadores do gráfico para tirar ou pôr outros, e a busca no canto superior esquerdo para qualquer outro ativo. Desenhos ficam só no seu navegador.</p>
+  <p class="fonte-sec">Gráfico e dados do TradingView, ao vivo. Já abre com médias móveis (EMA 21 e 200), Bandas de Bollinger, volume, RSI Divergence Indicator e MACD; use o botão de indicadores do gráfico para tirar ou pôr outros, e a busca no canto superior esquerdo para qualquer outro ativo. Desenhos ficam só no seu navegador.</p>
 </section>
 
 <section id="ia" data-aba="ia">
@@ -4678,7 +4678,7 @@ function tvAbre(forcar){
   }
   const cfg = {autosize: true, symbol: TV_SIM, interval: 'D', timezone: 'America/Sao_Paulo', theme: 'dark', style: '1', locale: 'br', backgroundColor: '#111316', gridColor: 'rgba(255,255,255,0.05)',
     allow_symbol_change: true, hide_side_toolbar: false, withdateranges: true, details: false, calendar: false, hide_volume: false, save_image: true, support_host: 'https://www.tradingview.com',
-    studies: ['STD;EMA', 'STD;Bollinger_Bands', 'STD;RSI', 'STD;MACD']};
+    studies: ['STD;EMA', 'STD;Bollinger_Bands', 'STD;Divergence%1Indicator', 'STD;MACD']};   // RSI Divergence Indicator no lugar do RSI comum
   el.innerHTML = '<div class="tradingview-widget-container"><div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div></div>';
   const s = document.createElement('script'); s.type = 'text/javascript'; s.async = true; s.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
   s.textContent = JSON.stringify(cfg); s.onerror = () => { el.innerHTML = '<p class="vazio">Não foi possível carregar o TradingView agora. Confira a internet e abra a aba de novo.</p>'; TV_FEITO = ''; };
